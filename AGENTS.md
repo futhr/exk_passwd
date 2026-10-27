@@ -33,6 +33,12 @@ entries. When adding or renaming a canonical skill, create its link if the
 entry is absent and repair links that target repository-owned skills. Do not
 replace unrelated local files or links. Keep all of `.claude/` ignored.
 
+For generation, transform, dictionary or entropy behavior, apply
+[generation-change](.agents/skills/generation-change/SKILL.md). Use
+[diagnose](.agents/skills/diagnose/SKILL.md) for observed failures and
+[verification](.agents/skills/verification/SKILL.md) when selecting delivery
+proof. Their descriptions retain automatic selection without user commands.
+
 ## Project boundaries
 
 ExkPasswd is an Elixir 1.16+ password-generation library with no external runtime
@@ -86,8 +92,8 @@ Elixir release; use the quality-gate runtime in
 
 ## Validation and delivery
 
-Run the complete gate and require every configured tool to pass before declaring
-completion or committing:
+For application code or public-behavior changes, run the complete gate and
+require every configured tool to pass before declaring completion or committing:
 
 ```sh
 mix check
@@ -101,6 +107,14 @@ or `mix credo --strict` while iterating. Test public APIs, errors, and changed
 security boundaries; maintain full coverage of security-critical selection and
 randomness. Statistical smoke tests and text searches do not prove security or
 semantic correctness. Review the relevant implementation and test behavior.
+
+For changes confined to AGENTS, skills or local discovery, validate YAML,
+names/implicit selection, actual references and tracking/ignore/discovery using
+existing tools. Review realistic matching and nearby nonmatching tasks. Do not
+install, compile, invoke Docker or build AtomVM merely to validate guidance.
+Before authorized build/benchmark/browser work, inspect free disk and output
+paths; clean only disposable outputs created by that run, never shared caches
+or retained results. Required unavailable code or release evidence stays unverified.
 
 For an explicitly requested release, follow
 [the release process](CONTRIBUTING.md#release-process). `mix release` updates

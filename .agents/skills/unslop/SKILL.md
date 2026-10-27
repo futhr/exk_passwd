@@ -38,6 +38,20 @@ Do not write “serves as”, “not just X but Y”, “it is important to note
 - Keep list items grammatically parallel.
 - Do not add a preamble before the result or a summary that repeats it.
 
+## Security and performance claims
+
+When the changed prose makes these claims, inspect the relevant `Entropy`,
+`Strength`, dictionary/transform owner and [security model](../../../docs/SECURITY.md).
+Keep conservative seen entropy, blind heuristic, collision deductions and
+project rating bands distinct. A sample of unique passwords, coverage result or
+statistical smoke is not cryptographic proof or NIST/OWASP certification.
+Native Unicode behavior and AtomVM's ASCII restriction have separate scopes.
+
+Bind benchmark claims to recorded runtime, workload, machine and smoke/full run.
+Bind compatibility to the actual native or browser consumer exercised; a pinned
+bundle checksum identifies bytes without proving runtime randomness. Do not
+change commands or executable examples just to make a prose pass look complete.
+
 ## Review
 
 Compare the revised text with its source and the relevant behavior. Check that
