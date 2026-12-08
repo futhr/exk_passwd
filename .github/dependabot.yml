@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: mix
+    directories:
+      - /
+      - /browser
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: chore(deps)
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: ci(deps)
