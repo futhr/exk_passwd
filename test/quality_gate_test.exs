@@ -9,13 +9,17 @@ defmodule ExkPasswd.QualityGateTest do
 
     assert ci =~ "pull_request:"
 
-    for workflow <- [ci, publish] do
-      assert workflow =~ "run: mix check --no-retry"
+    assert [_, quality] = Regex.run(~r/^  quality:\n(.*?)(?=^  \S|\z)/ms, ci)
+    assert [_, release] = Regex.run(~r/^  publish:\n(.*?)(?=^  \S|\z)/ms, publish)
+
+    for job <- [quality, release] do
+      assert job =~ ~r/^\s+run: mix check --no-retry$/m
     end
 
     for key <- ["elixir-version", "otp-version"] do
-      pattern = Regex.compile!(key <> ": \"([^\"]+)\"")
-      assert Regex.run(pattern, ci) == Regex.run(pattern, publish)
+      pattern = ~r/^\s+#{key}: "([^"]+)"$/m
+      assert [_, version] = Regex.run(pattern, quality)
+      assert [_, ^version] = Regex.run(pattern, release)
     end
 
     [gate, publish_step] = String.split(publish, "- name: Publish to Hex.pm")
