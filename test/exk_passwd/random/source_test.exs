@@ -31,14 +31,14 @@ defmodule ExkPasswd.Random.SourceTest do
   end
 
   test "allows a deterministic process-local source only in the test build" do
-    CounterSource.reset()
+    default = ExkPasswd.Config.Presets.get(:default)
 
-    generated =
-      Source.with_source(CounterSource, fn ->
-        ExkPasswd.generate(ExkPasswd.Config.Presets.get(:default))
-      end)
+    for generate <- [&ExkPasswd.generate/0, fn -> ExkPasswd.generate(default) end] do
+      CounterSource.reset()
+      generated = Source.with_source(CounterSource, generate)
+      assert generated == "++07!most!EVOKE!think!08++"
+    end
 
-    assert generated == "++07!most!EVOKE!think!08++"
     assert byte_size(Source.strong_bytes(8)) == 8
   end
 end

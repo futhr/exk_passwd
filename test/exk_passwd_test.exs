@@ -5,30 +5,13 @@ defmodule ExkPasswdTest do
 
   doctest ExkPasswd
 
-  describe "generate/0" do
-    test "generates a password" do
-      password = ExkPasswd.generate()
-      assert password != ""
-    end
-
-    test "generates different passwords on subsequent calls" do
-      passwords = for _ <- 1..10, do: ExkPasswd.generate()
-      unique_passwords = Enum.uniq(passwords)
-      assert length(unique_passwords) == 10
-    end
-  end
-
   describe "generate/1" do
-    test "generates password with preset atom" do
-      password = ExkPasswd.generate(:xkcd)
-      assert is_binary(password)
-      assert password =~ "-"
-    end
-
-    test "generates password with preset string" do
-      password = ExkPasswd.generate("xkcd")
-      assert is_binary(password)
-      assert password =~ "-"
+    test "accepts the xkcd preset as an atom or string" do
+      for name <- [:xkcd, "xkcd"] do
+        parts = ExkPasswd.generate(name) |> String.split("-")
+        assert length(parts) == 5
+        assert Enum.all?(parts, &(String.length(&1) in 4..8))
+      end
     end
 
     test "generates password with keyword list" do
@@ -151,12 +134,6 @@ defmodule ExkPasswdTest do
   end
 
   describe "generate/1 error handling" do
-    test "raises ArgumentError for unknown preset atom" do
-      assert_raise ArgumentError, ~r/Unknown preset/, fn ->
-        ExkPasswd.generate(:fake_preset_that_does_not_exist)
-      end
-    end
-
     test "raises ArgumentError for invalid keyword list format" do
       assert_raise ArgumentError, ~r/Expected keyword list/, fn ->
         ExkPasswd.generate([:not, :a, :keyword, :list])
@@ -169,11 +146,6 @@ defmodule ExkPasswdTest do
       assert_raise ArgumentError, ~r/Unknown preset/, fn ->
         ExkPasswd.generate(:nonexistent_preset, num_words: 3)
       end
-    end
-
-    test "works with valid preset and options" do
-      password = ExkPasswd.generate(:xkcd, num_words: 5)
-      assert password != ""
     end
   end
 

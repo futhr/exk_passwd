@@ -165,15 +165,12 @@ defmodule ExkPasswd.Config.PresetsTest do
       assert config.num_words == 3
     end
 
-    test "registered preset persists across calls" do
+    test "registered preset is available by name and string" do
       custom = Config.new!(num_words: 8)
       :ok = Presets.register(:persistent, custom)
 
-      config1 = Presets.get(:persistent)
-      config2 = Presets.get(:persistent)
-
-      assert config1.num_words == 8
-      assert config2.num_words == 8
+      assert Presets.get(:persistent) == custom
+      assert Presets.get("persistent") == custom
     end
   end
 
@@ -197,18 +194,19 @@ defmodule ExkPasswd.Config.PresetsTest do
       assert :listed_custom in presets
     end
 
-    test "does not duplicate names" do
-      presets = Presets.list()
-      unique_presets = Enum.uniq(presets)
-      assert length(presets) == length(unique_presets)
+    test "lists a name once when a runtime preset overlaps a built-in" do
+      :ok = Presets.register(:default, Config.new!(num_words: 10))
+
+      assert Enum.count(Presets.list(), &(&1 == :default)) == 1
     end
   end
 
   describe "all/0" do
-    test "returns all built-in preset configs" do
-      all_configs = Presets.all()
-      assert length(all_configs) == 7
-      assert Enum.all?(all_configs, &match?(%Config{}, &1))
+    test "returns only the built-in configs even after runtime registration" do
+      builtins = Enum.map(Presets.list(), &Presets.get/1)
+      :ok = Presets.register(:runtime_only, Config.new!(num_words: 8))
+
+      assert Enum.sort(Presets.all()) == Enum.sort(builtins)
     end
 
     test "all presets have metadata" do
