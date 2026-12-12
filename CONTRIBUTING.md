@@ -1,81 +1,30 @@
 # Contributing to ExkPasswd
 
-Thank you for considering contributing to ExkPasswd! This document provides guidelines and information to help you get started.
-
----
-
-## Interactive Developer Guide
-
-We've created an **interactive Livebook notebook** to help you understand the codebase and experiment with changes in real-time:
-
-[![Run in Livebook](https://livebook.dev/badge/v1/blue.svg)](https://livebook.dev/run?url=https%3A%2F%2Fgithub.com%2Ffuthr%2Fexk_passwd%2Fblob%2Fmain%2Fnotebooks%2Fcontributing.livemd)
-
-**Why use the interactive notebook?**
-
-* **Immediate feedback** - Test your changes without running the full test suite
-* **Explore architecture** - See how Dictionary, Password, Config, and Transforms work together
-* **Run examples live** - Execute code while reading documentation
-* **Safe experimentation** - Try ideas without modifying the actual codebase
-* **Performance testing** - Verify O(1) lookups and benchmark your changes
-
-The notebook covers:
-- Project structure and architecture
-- Key design patterns (schema-driven config, Transform protocol, O(1) lookups)
-- Security verification (cryptographic randomness, entropy analysis)
-- Creating custom presets and transforms
-- Testing edge cases
-- Performance benchmarking
-
----
-
-## How Can I Contribute?
-
-### Reporting Bugs
-
-Before creating bug reports, please check existing issues as you might find out that you don't need to create one. When you are creating a bug report, please include as many details as possible:
-
-* **Use a clear and descriptive title**
-* **Describe the exact steps to reproduce the problem**
-* **Provide specific examples to demonstrate the steps**
-* **Describe the behavior you observed and what behavior you expected**
-* **Include your environment details** (Elixir version, OS, etc.)
-
-### Suggesting Enhancements
-
-Enhancement suggestions are tracked as GitHub issues. When creating an enhancement suggestion, please include:
-
-* **Use a clear and descriptive title**
-* **Provide a detailed description of the suggested enhancement**
-* **Provide specific examples to demonstrate the enhancement**
-* **Describe the current behavior and expected behavior**
-* **Explain why this enhancement would be useful**
-
-### Pull Requests
-
-1. Fork the repo and create your branch from `main`
-2. Add tests for any new functionality
-3. Ensure the complete quality gate passes (`mix check`)
-4. Use focused checks such as `mix test`, `mix format`, and `mix credo` while iterating
-5. Write clear, descriptive commit messages
-6. Issue that pull request!
-
 ## Development Setup
 
-1. **Fork and clone the repository**
-   ```bash
-   git clone https://github.com/futhr/exk_passwd.git
-   cd exk_passwd
-   ```
+Use the versions in [`.tool-versions`](https://github.com/futhr/exk_passwd/blob/main/.tool-versions)
+for the full development toolchain. The library supports Elixir 1.16 and
+later. Compatibility jobs set `MIX_ENV=test` to omit development tools.
 
-2. **Install dependencies**
-   ```bash
-   mix deps.get
-   ```
+```bash
+git clone https://github.com/futhr/exk_passwd.git
+cd exk_passwd
+mix setup
+mix test
+```
 
-3. **Run tests to ensure everything is working**
-   ```bash
-   mix test
-   ```
+Open the [contributor notebook](notebooks/contributing.livemd) from your
+checkout in Livebook to explore the local code and add a custom transform.
+
+## Issues and pull requests
+
+For a bug report, include the Elixir and OTP versions, a minimal configuration
+and the expected and observed behavior. Use synthetic data. Leave generated
+passwords, selected words and random buffers out of reports.
+
+For a feature request, describe the use case and show how the proposed API
+would handle it. Branch from `main`, include a regression test with each fix
+and run `mix check --no-retry` before opening a pull request.
 
 ## Development Workflow
 
@@ -123,67 +72,34 @@ open doc/index.html
 
 ## Project Structure
 
-```
-lib/exk_passwd/
-├── config/               # Configuration system
-│   ├── presets.ex       # Compile-time built-ins and Agent-backed runtime registry
-│   └── schema.ex        # Configuration validation
-├── transform/            # Transform protocol implementations
-│   ├── case_transform.ex
-│   └── substitution.ex
-├── config.ex            # Configuration struct (schema-driven)
-├── dictionary.ex        # Compiled EFF tuples and persistent_term custom dictionaries
-├── password.ex          # Core password generation engine
-├── batch.ex             # Optimized batch generation
-├── token.ex             # Random number/symbol generation
-├── buffer.ex            # Buffered random bytes for performance
-├── entropy.ex           # Entropy calculation
-├── strength.ex          # Password strength analysis
-├── transform.ex         # Transform protocol definition
-├── validator.ex         # Configuration validation
-└── random.ex            # Cryptographically secure random utilities
-```
+| Area | Modules under `ExkPasswd` |
+| --- | --- |
+| Configuration and presets | `Config`, `Config.Schema`, `Config.Presets`, `Validator` |
+| Word lookup and transformations | `Dictionary`, `Transform` and the implementations in `transform/` |
+| Composition | `Password`, `Batch`, `Token` |
+| Random choices | `Random`, `Random.Source`, `Random.CryptoSource`, `Buffer` |
+| Analysis | `Entropy`, `Strength` |
 
 ## Testing Guidelines
 
-### Writing Tests
-
-* Write tests for all public functions
-* Include both success and error cases
-* Use descriptive test names
-* Aim for 95%+ test coverage (100% for security-critical code)
-* Test randomness and uniqueness for password generation
-
-Example test structure:
+Exercise the public call with a valid input and a nearby failure. For example,
+registering a new name alone cannot reveal duplicate names in `Presets.list/0`.
+Use a name shared by the registry and a built-in preset.
 
 ```elixir
-describe "generate/1" do
-  test "generates password with default settings" do
-    password = ExkPasswd.generate()
-    assert is_binary(password)
-    assert String.length(password) > 0
-  end
+test "overlapping names appear once" do
+  start_supervised!(ExkPasswd.Config.Presets)
+  :ok = ExkPasswd.Config.Presets.register(:default, ExkPasswd.Config.new!(num_words: 10))
 
-  test "generates different passwords each time" do
-    passwords = for _ <- 1..10, do: ExkPasswd.generate()
-    assert length(Enum.uniq(passwords)) == 10
-  end
-
-  test "generates unique passwords at scale" do
-    passwords = for _ <- 1..1000, do: ExkPasswd.generate()
-    unique_count = passwords |> Enum.uniq() |> length()
-    # Allow tiny collision chance
-    assert unique_count > 995
-  end
+  assert Enum.count(ExkPasswd.Config.Presets.list(), &(&1 == :default)) == 1
 end
 ```
 
-## Coding Style
+Run registry tests synchronously because the Agent has a global name. For
+repeatable generation tests, use the existing test-only source fixture.
+A sample of distinct outputs cannot establish that every call is unique.
 
-The library and its test suite support Elixir 1.16+. Run development tools and
-`mix check` with the current Elixir release; some development dependencies
-require Elixir 1.18 or newer. Compatibility CI sets `MIX_ENV=test` to keep those
-tools out of minimum-version builds.
+## Coding Style
 
 ### Elixir Style Guide
 
@@ -234,7 +150,7 @@ ExkPasswd follows these core principles:
 - All public API functions must be tested
 
 ### 4. Performance Matters
-- Dictionary uses O(1) lookups (tuple-based)
+- Common EFF ranges use precomputed tuples. Measure custom ranges separately.
 - Batch generation uses buffered random bytes
 - Run benchmarks to verify performance
 
@@ -274,13 +190,3 @@ Releases are managed by maintainers using git_ops:
 - [EFF Large Wordlist](https://www.eff.org/deeplinks/2016/07/new-wordlists-random-passphrases)
 - [Original Perl Implementation](https://github.com/bbusschots/hsxkpasswd)
 - [XKCD Comic #936](https://xkcd.com/936/)
-
----
-
-## Questions?
-
-- Open an issue on GitHub
-- Check existing issues and discussions
-- Review the interactive contributing notebook
-
-**Thank you for contributing to ExkPasswd!** 🎉

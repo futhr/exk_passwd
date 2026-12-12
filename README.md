@@ -1,9 +1,8 @@
 # ExkPasswd
 
-> ExkPasswd generates strong passwords by combining cryptographically random
-> words with optional digits, symbols, and transformations. The result is easier
-> to remember than a random character string without hiding how its security is
-> measured.
+ExkPasswd generates word-based passwords in Elixir. Choose a preset or
+configure the dictionary, word count, separators, digits and padding.
+The library has no external runtime dependencies.
 
 [![Test Suite](https://github.com/futhr/exk_passwd/actions/workflows/ci.yml/badge.svg)](https://github.com/futhr/exk_passwd/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/futhr/exk_passwd/graph/badge.svg?token=HXDYFULIMN)](https://codecov.io/gh/futhr/exk_passwd)
@@ -11,113 +10,6 @@
 [![Documentation](https://img.shields.io/badge/docs-hexdocs-purple.svg)](https://hexdocs.pm/exk_passwd)
 [![License](https://img.shields.io/badge/License-BSD_2--Clause-blue.svg)](LICENSE.md)
 [![Elixir](https://img.shields.io/badge/elixir-%3E%3D1.16-blueviolet.svg)](https://elixir-lang.org)
-
----
-
-## Try It Interactively
-
-The Livebook notebooks are executable guides, not extra API reference pages.
-Start with the quick-start notebook in a browser:
-
-[![Run in Livebook](https://livebook.dev/badge/v1/blue.svg)](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffuthr%2Fexk_passwd%2Fmain%2Fnotebooks%2Fquickstart.livemd)
-
-- **[Quick Start](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffuthr%2Fexk_passwd%2Fmain%2Fnotebooks%2Fquickstart.livemd)** -
-  Generate passwords and explore the built-in presets.
-- **[Advanced Usage](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffuthr%2Fexk_passwd%2Fmain%2Fnotebooks%2Fadvanced.livemd)** -
-  Work with case modes, padding, substitutions, and custom dictionaries.
-- **[Security Analysis](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffuthr%2Fexk_passwd%2Fmain%2Fnotebooks%2Fsecurity.livemd)** -
-  Compare generator-aware min-entropy with the blind search-space estimate.
-- **[Chinese and Pinyin](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffuthr%2Fexk_passwd%2Fmain%2Fnotebooks%2Fi18n_chinese.livemd)** -
-  Load a Chinese dictionary and produce toneless ASCII Pinyin.
-- **[Japanese and Romaji](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffuthr%2Fexk_passwd%2Fmain%2Fnotebooks%2Fi18n_japanese.livemd)** -
-  Generate from Kana and produce keyboard-friendly Romaji.
-- **[Benchmarks](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffuthr%2Fexk_passwd%2Fmain%2Fnotebooks%2Fbenchmarks.livemd)** -
-  Measure single and batch generation on your own runtime and hardware.
-
----
-
-## History & Inspiration
-
-The word-based password idea was popularized by
-[Randall Munroe's XKCD comic #936](https://xkcd.com/936/). It shows why a
-sequence of independently chosen words can be both easier to remember and
-harder to guess than a short password built from predictable character tricks.
-
-<p align="center">
-  <a href="https://xkcd.com/936/">
-    <img src="https://raw.githubusercontent.com/futhr/exk_passwd/main/priv/static/xkcd.png" alt="XKCD #936, Password Strength" width="740">
-  </a>
-  <br>
-  <em>XKCD #936, “Password Strength,” by Randall Munroe,
-  <a href="https://xkcd.com/license.html">CC BY-NC 2.5</a> (separate from the library license).</em>
-</p>
-
-The comic inspired [Bart Busschots](https://www.bartbusschots.ie/) to create
-[Crypt::HSXKPasswd](https://github.com/bbusschots/hsxkpasswd), a configurable
-Perl implementation of the idea. The concept was later ported to JavaScript and
-then to Elixir by [Michael Westbay](https://github.com/westbaystars).
-
-ExkPasswd continues that lineage with the
-[EFF Large Wordlist](https://www.eff.org/deeplinks/2016/07/new-wordlists-random-passphrases),
-unbiased cryptographic sampling, strict configuration validation, custom
-dictionaries, extensible transforms, batch generation, and explicit entropy
-analysis.
-
----
-
-## Why Word-Based Passwords?
-
-A short random string such as `x4$9Kp2m` can be difficult to remember and type.
-A human-created variation is often worse because substitutions and punctuation
-tend to follow familiar patterns.
-
-A generated password such as
-`aviator-DANDER-REACTOR-GRATING-STARFISH` has different advantages:
-
-- Real words are easier to read, type, and remember.
-- Several independent choices create a large output space.
-- Length comes naturally instead of being added through repetition.
-- The dictionary and generation rules can be public without making a generated
-  password predictable.
-
-Words are not magic. A quotation, lyric, idiom, or phrase chosen by a person is
-not equivalent to independently sampled words. ExkPasswd's security comes from
-the random process and the number of reachable outputs, not from obscurity or
-visual complexity.
-
----
-
-## Features
-
-### Core Features
-
-- **Cryptographically secure randomness** - All password choices ultimately use
-  `:crypto.strong_rand_bytes/1`; integer ranges use rejection sampling to avoid
-  modulo bias.
-- **EFF Large Wordlist** - Ships with 7,772 lowercase words derived from the
-  canonical 7,776-entry list.
-- **Zero runtime dependencies** - Uses only Elixir/Erlang and `:crypto` at
-  runtime.
-- **Seven built-in presets** - Covers memorable defaults and common compatibility
-  constraints.
-- **Strict configuration** - Rejects unknown, duplicate, malformed, and
-  unsatisfiable options before generation.
-- **Custom dictionaries** - Supports normalized UTF-8 wordlists loaded at
-  application startup.
-
-### Advanced Features
-
-- **Indexed word selection** - Uses precomputed tuples for common EFF word
-  ranges.
-- **Buffered batch generation** - Reduces random-source calls for suitable
-  workloads while preserving unbiased selection.
-- **Parallel generation** - Splits large batches across configurable workers.
-- **Generator-aware entropy** - Measures reachable outputs and known collisions
-  instead of awarding generic complexity points.
-- **Substitutions and transforms** - Includes case handling, character
-  substitution, Pinyin, and Romaji, plus a protocol for custom transforms.
-- **Runtime presets** - Applications can supervise a registry and compose their
-  own named configurations.
 
 ---
 
@@ -145,8 +37,7 @@ mix deps.get
 
 ### Basic Usage
 
-Every output below is random; the comments show real examples rather than fixed
-return values.
+The comments show sample outputs. Repeated calls can return different words.
 
 ```elixir
 # Generate with the default preset
@@ -294,6 +185,106 @@ ExkPasswd.generate(:security)
 Knowledge-based authentication itself is not recommended by current NIST
 guidance. When a service still requires an answer, store the generated value as
 you would any other password.
+
+---
+
+## Try It Interactively
+
+Open the quick start in Livebook to try the built-in presets.
+
+[![Run in Livebook](https://livebook.dev/badge/v1/blue.svg)](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffuthr%2Fexk_passwd%2Fmain%2Fnotebooks%2Fquickstart.livemd)
+
+- **[Quick Start](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffuthr%2Fexk_passwd%2Fmain%2Fnotebooks%2Fquickstart.livemd)** -
+  Generate passwords and explore the built-in presets.
+- **[Advanced Usage](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffuthr%2Fexk_passwd%2Fmain%2Fnotebooks%2Fadvanced.livemd)** -
+  Work with case modes, padding, substitutions, and custom dictionaries.
+- **[Security Analysis](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffuthr%2Fexk_passwd%2Fmain%2Fnotebooks%2Fsecurity.livemd)** -
+  Compare generator-aware min-entropy with the blind search-space estimate.
+- **[Chinese and Pinyin](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffuthr%2Fexk_passwd%2Fmain%2Fnotebooks%2Fi18n_chinese.livemd)** -
+  Load a Chinese dictionary and produce toneless ASCII Pinyin.
+- **[Japanese and Romaji](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffuthr%2Fexk_passwd%2Fmain%2Fnotebooks%2Fi18n_japanese.livemd)** -
+  Generate from Kana and produce keyboard-friendly Romaji.
+- **[Benchmarks](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffuthr%2Fexk_passwd%2Fmain%2Fnotebooks%2Fbenchmarks.livemd)** -
+  Measure single and batch generation on your own runtime and hardware.
+
+---
+
+## History & Inspiration
+
+The word-based password idea was popularized by
+[Randall Munroe's XKCD comic #936](https://xkcd.com/936/). It shows why a
+sequence of independently chosen words can be both easier to remember and
+harder to guess than a short password built from predictable character tricks.
+
+<p align="center">
+  <a href="https://xkcd.com/936/">
+    <img src="https://raw.githubusercontent.com/futhr/exk_passwd/main/priv/static/xkcd.png" alt="XKCD #936, Password Strength" width="740">
+  </a>
+  <br>
+  <em>XKCD #936, “Password Strength,” by Randall Munroe,
+  <a href="https://xkcd.com/license.html">CC BY-NC 2.5</a> (separate from the library license).</em>
+</p>
+
+The comic inspired [Bart Busschots](https://www.bartbusschots.ie/) to create
+[Crypt::HSXKPasswd](https://github.com/bbusschots/hsxkpasswd), a configurable
+Perl implementation of the idea. The concept was later ported to JavaScript and
+then to Elixir by [Michael Westbay](https://github.com/westbaystars).
+
+---
+
+## Why Word-Based Passwords?
+
+A short random string such as `x4$9Kp2m` can be difficult to remember and type.
+A human-created variation is often worse because substitutions and punctuation
+tend to follow familiar patterns.
+
+A generated password such as
+`aviator-DANDER-REACTOR-GRATING-STARFISH` has different advantages:
+
+- Real words are easier to read, type, and remember.
+- Several independent choices create a large output space.
+- Length comes naturally instead of being added through repetition.
+- The dictionary and generation rules can be public without making a generated
+  password predictable.
+
+Words are not magic. A quotation, lyric, idiom, or phrase chosen by a person is
+not equivalent to independently sampled words. ExkPasswd's security comes from
+the random process and the number of reachable outputs, not from obscurity or
+visual complexity.
+
+---
+
+## Features
+
+### Core Features
+
+- **Cryptographically secure randomness** - All password choices ultimately use
+  `:crypto.strong_rand_bytes/1`; integer ranges use rejection sampling to avoid
+  modulo bias.
+- **EFF Large Wordlist** - Ships with 7,772 lowercase words derived from the
+  canonical 7,776-entry list.
+- **Zero runtime dependencies** - Uses only Elixir/Erlang and `:crypto` at
+  runtime.
+- **Seven built-in presets** - Covers memorable defaults and common compatibility
+  constraints.
+- **Strict configuration** - Rejects unknown, duplicate, malformed, and
+  unsatisfiable options before generation.
+- **Custom dictionaries** - Supports normalized UTF-8 wordlists loaded at
+  application startup.
+
+### Advanced Features
+
+- **Indexed word selection** - Uses precomputed tuples for common EFF word
+  ranges.
+- **Buffered batch generation** - Reduces random-source calls for suitable
+  workloads while preserving unbiased selection.
+- **Parallel generation** - Splits large batches across configurable workers.
+- **Generator-aware entropy** - Measures reachable outputs and known collisions
+  instead of awarding generic complexity points.
+- **Substitutions and transforms** - Includes case handling, character
+  substitution, Pinyin, and Romaji, plus a protocol for custom transforms.
+- **Runtime presets** - Applications can supervise a registry and compose their
+  own named configurations.
 
 ---
 
@@ -487,7 +478,10 @@ also validate `%ExkPasswd.Config{}` values assembled directly by callers.
 
 ### Presets
 
-Built-in presets work without starting a process:
+Built-in presets work without starting a process. `list/0` returns names,
+including runtime registrations. `all/0` returns only the seven built-in
+configurations. If a runtime name matches a built-in, `get/1` returns the
+built-in and `list/0` includes its name once.
 
 ```elixir
 ExkPasswd.Config.Presets.get(:xkcd)
@@ -634,6 +628,9 @@ transformed outputs rather than assuming every source word stays distinct.
 
 ### Quick Reference
 
+Use the versions in [`.tool-versions`](https://github.com/futhr/exk_passwd/blob/main/.tool-versions)
+for development. The library itself supports Elixir 1.16 and later.
+
 ```bash
 # Setup
 mix setup
@@ -667,12 +664,9 @@ before drawing performance conclusions.
 
 ### Interactive Contributor Guide
 
-The contributor notebook is intentionally separate from the user tutorials:
-
-[![Run the contributor guide in Livebook](https://livebook.dev/badge/v1/blue.svg)](https://livebook.dev/run?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffuthr%2Fexk_passwd%2Fmain%2Fnotebooks%2Fcontributing.livemd)
-
-It provides an executable architecture tour. The terminal quality gates remain
-the source of truth for contributions.
+Open the [contributor notebook](notebooks/contributing.livemd) from your
+checkout in Livebook. Its setup loads the local code so you can test changes
+to presets and transforms.
 
 ---
 
