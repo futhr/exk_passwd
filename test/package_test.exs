@@ -3,6 +3,20 @@ defmodule ExkPasswd.PackageTest do
 
   use ExUnit.Case, async: false
 
+  test "public Livebooks accept the project's Hex version" do
+    version = Mix.Project.config()[:version]
+    tutorials = Path.wildcard("notebooks/*.livemd") -- ["notebooks/contributing.livemd"]
+    assert tutorials != []
+
+    for path <- tutorials do
+      assert [_, setup] = Regex.run(~r/```elixir\n(.*?)\n```/s, File.read!(path))
+      assert [_, requirement] = Regex.run(~r/\{:exk_passwd,\s*"([^"]+)"\}/, setup)
+
+      assert Version.match?(version, requirement),
+             "#{path} excludes #{version} with #{requirement}"
+    end
+  end
+
   @tag timeout: 120_000
   test "Hex artifact includes its documentation and runs without development dependencies" do
     directory = Path.join(System.tmp_dir!(), "exk_package_#{System.unique_integer([:positive])}")

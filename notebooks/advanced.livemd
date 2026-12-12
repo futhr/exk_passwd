@@ -1,9 +1,8 @@
 # Advanced ExkPasswd configuration
 
 ```elixir
-Mix.install([
-  {:exk_passwd, "~> 0.2.0"}
-])
+# Define a new ExkPasswd.Transform implementation later in this notebook.
+Mix.install([{:exk_passwd, "~> 0.4.1"}], consolidate_protocols: false)
 ```
 
 ## Case and length

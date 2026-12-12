@@ -23,6 +23,13 @@ Select additional proof from the actual change:
 | Package/API | `test/package_test.exs`, public API/doctests and affected consumer examples |
 | AtomVM protocol | [browser guide](../../../browser/README.md): from `browser/`, `./scripts/test-core.sh`, then `./scripts/build-core.sh` when bundle proof is needed |
 
+For [Livebooks](../../../notebooks/quickstart.livemd), check the package
+requirement against the version in [mix.exs](../../../mix.exs). Evaluate
+each affected notebook in order in its own fresh runtime, including setup
+and any use of a custom transform. A version match alone misses protocols
+consolidated before `defimpl`. The [contributor notebook](../../../notebooks/contributing.livemd)
+loads a checkout, so verify it locally and report it separately from Hex.
+
 Inspect scripts before running them. The browser commands use a pinned container
 and produce an AVM bundle; they do not prove the downstream PWA/extension uses
 Web Crypto correctly. That host owns import integrity, actual browser execution

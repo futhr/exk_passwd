@@ -1,13 +1,14 @@
 # Contributing to ExkPasswd
 
-```elixir
-Mix.install([
-  {:exk_passwd, path: Path.join(__DIR__, "..")}
-])
-```
+Open this file from a local checkout. The setup loads the parent project
+and leaves protocols open for the custom transform defined below.
 
-This notebook is a small architecture tour. The terminal quality gates remain
-the source of truth for a contribution.
+```elixir
+Mix.install(
+  [{:exk_passwd, path: Path.join(__DIR__, "..")}],
+  consolidate_protocols: false
+)
+```
 
 ## Generation path
 
@@ -113,18 +114,10 @@ example shown in public documentation.
 
 ## Required checks
 
-Run these from the project root:
+Run the same checks as CI from the project root.
 
 ```bash
-mix format
-mix compile --warnings-as-errors
-mix credo --strict
-mix test
-mix coveralls.html
-mix dialyzer
-mix doctor
-mix docs
-mix deps.audit
+mix check --no-retry
 ```
 
 Use Conventional Commits. Do not update benchmark claims without recording a
