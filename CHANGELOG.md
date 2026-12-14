@@ -5,13 +5,19 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 <!-- changelog -->
 
-## Unreleased
+## [v0.4.2](https://github.com/futhr/exk_passwd/compare/v0.4.1...v0.4.2) (2026-12-14)
+
+### Documentation
+
+- The quick start shows how to configure a preset. The advanced notebook now
+  lets you define custom transforms in the same session.
 
 ### Maintenance
 
-* Update Decimal to 3.2.0 and Req to 0.7.5 in the development lockfile.
-* Update the browser core's published ExkPasswd dependency to 0.4.1 and
-  refresh pinned GitHub Actions.
+- Refresh the development lockfile, including Decimal 3.2.1, Mint 1.12.0,
+  HPAX 1.1.1 and Req 0.7.5.
+- Update the browser core to ExkPasswd 0.4.1 and refresh the pinned GitHub Actions.
+- Check preset collisions and the default configuration with deterministic inputs.
 
 ## [v0.4.1](https://github.com/futhr/exk_passwd/compare/v0.4.0...v0.4.1) (2026-10-10)
 
