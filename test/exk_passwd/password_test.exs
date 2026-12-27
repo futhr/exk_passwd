@@ -765,6 +765,35 @@ defmodule ExkPasswd.PasswordTest do
     end
   end
 
+  test "padding counts the rendered words and separators and never truncates" do
+    on_exit(fn -> ExkPasswd.Dictionary.delete_custom(:format_example) end)
+    ExkPasswd.Dictionary.load_custom(:format_example, ["lime"])
+
+    for count <- 2..5,
+        separator <- ["-", "."],
+        {transform, word} <- [lower: "lime", upper: "LIME"] do
+      body = Enum.join(List.duplicate(word, count), separator)
+      size = String.length(body)
+
+      for target <- [size - 1, size, size + 1, size + 4] do
+        config =
+          Config.new!(
+            dictionary: :format_example,
+            num_words: count,
+            word_length: 4..4,
+            case_transform: transform,
+            separator: separator,
+            digits: {0, 0},
+            padding: %{char: "=", before: 0, after: 0, to_length: target}
+          )
+
+        expected = String.pad_trailing(body, target, "=")
+        assert Password.create(config) == expected
+        assert {^expected, _} = Password.create_with_state(config, Buffer.new(100))
+      end
+    end
+  end
+
   describe "configured substitutions" do
     test "applies the top-level substitution fields" do
       ExkPasswd.Dictionary.load_custom(:configured_substitutions, ["aaaa"])
