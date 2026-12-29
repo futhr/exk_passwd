@@ -63,6 +63,18 @@ jobs:
       - name: Run canonical quality gate
         run: mix check --no-retry
 
+      - name: Check minimum padding decisions
+        working-directory: verification
+        env:
+          MIX_ENV: test
+        run: |
+          mix deps.get --check-locked
+          mix hex.audit
+          mix format --check-formatted
+          mix compile --warnings-as-errors
+          mix sequent.setup
+          mix test --seed 23
+
       - name: Upload coverage
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:

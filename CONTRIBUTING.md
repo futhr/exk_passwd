@@ -60,6 +60,13 @@ mix dialyzer
 mix check
 ```
 
+### Minimum padding
+
+The [padding laws](verification/README.md) check the arithmetic used by
+both generation paths. Run them after changing the copy limit or stop
+condition. Run the native tests as well. They cover grapheme boundaries
+and check that the renderer measures the actual output.
+
 ### Building Documentation
 
 ```bash
