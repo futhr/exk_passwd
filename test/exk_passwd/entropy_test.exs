@@ -215,8 +215,8 @@ defmodule ExkPasswd.EntropyTest do
 
       for words <- [["aaaa", "aaaaaaaa"], ["aaaa", "bbbb"], ["a-a", "a", "-a"]],
           separator <- ["", "-"],
-          padding <- ["", "!"],
-          to_length <- [0, 16] do
+          to_length <- [0, 16],
+          padding <- if(to_length == 0, do: ["", "!"], else: ["-", "!"]) do
         ExkPasswd.Dictionary.load_custom(:composition_entropy, words)
 
         config =

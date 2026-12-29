@@ -87,7 +87,8 @@ defmodule ExkPasswd.Config.Schema do
   Separators and padding characters are restricted to prevent confusion:
   - Letters and numbers are rejected (could be mistaken for password content)
   - All Unicode symbols and punctuation are allowed
-  - Empty strings disable the feature
+  - Empty strings disable separators or fixed padding
+  - Minimum padding requires a nonempty pool of repeatable symbols
   """
 
   alias ExkPasswd.Config
@@ -301,9 +302,13 @@ defmodule ExkPasswd.Config.Schema do
 
   defp validate_padding_to_length(%{to_length: 0}), do: :ok
 
-  defp validate_padding_to_length(%{to_length: len})
+  defp validate_padding_to_length(%{to_length: len, char: pool})
        when is_integer(len) and len >= 8 and len <= 999 do
-    :ok
+    if pool != "" and Enum.all?(String.graphemes(pool), &repeatable?/1) do
+      :ok
+    else
+      {:error, "padding.char must contain repeatable symbols when padding.to_length is positive"}
+    end
   end
 
   defp validate_padding_to_length(%{to_length: len}) when is_integer(len) do
@@ -313,6 +318,10 @@ defmodule ExkPasswd.Config.Schema do
   defp validate_padding_to_length(_) do
     {:error, "padding map must have a :to_length key with integer value"}
   end
+
+  # Two indicators can form one flag. Three copies must still make progress.
+  defp repeatable?(<<_>>), do: true
+  defp repeatable?(symbol), do: String.length(String.duplicate(symbol, 3)) >= 2
 
   # Validate substitutions field
   defp validate_substitutions(%{substitutions: subs}) when is_map(subs) do
@@ -425,19 +434,19 @@ defmodule ExkPasswd.Config.Schema do
     @letter_or_number ~r/[\p{L}\p{N}]/u
 
     defp validate_allowed_symbols(string, field_name) when is_binary(string) do
-      if String.valid?(string) do
-        # Reject letters and digits, but allow all other Unicode characters including symbols
-        case Enum.filter(String.graphemes(string), &Regex.match?(@letter_or_number, &1)) do
-          [] ->
-            :ok
+      cond do
+        not String.valid?(string) ->
+          {:error, "#{field_name} must contain valid UTF-8"}
 
-          invalid ->
-            {:error,
-             "#{field_name} cannot contain letters or numbers, got: #{inspect(invalid)}. " <>
-               "Only symbols and punctuation are allowed (including Unicode symbols)."}
-        end
-      else
-        {:error, "#{field_name} must contain valid UTF-8"}
+        Regex.match?(@letter_or_number, string) ->
+          invalid = Enum.filter(String.graphemes(string), &Regex.match?(@letter_or_number, &1))
+
+          {:error,
+           "#{field_name} cannot contain letters or numbers, got: #{inspect(invalid)}. " <>
+             "Only symbols and punctuation are allowed (including Unicode symbols)."}
+
+        true ->
+          :ok
       end
     end
   end

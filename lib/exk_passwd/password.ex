@@ -1,19 +1,14 @@
 defmodule ExkPasswd.Password do
   @moduledoc """
-  Orchestrates password generation from a validated configuration.
+  Selects words and applies case changes, substitutions and custom transforms.
+  Both generation paths join the words and optional digit groups before
+  measuring the result for padding.
 
-  This module orchestrates the password generation process using:
-  1. Indexed word selection from the configured dictionary
-  2. Pre-transformed case variants for common modes
-  3. Optional character substitutions
-  4. Configurable dictionary support (default EFF or custom)
-
-  All random operations use cryptographically secure random number generation.
-
-  ## Security
-
-  This module uses `ExkPasswd.Random`, `ExkPasswd.Dictionary`, and `ExkPasswd.Token`
-  which all rely on `:crypto.strong_rand_bytes/1` for cryptographic security.
+  Fixed padding repeats the same symbol on both sides. A positive
+  `padding.to_length` adds symbols on the right until the result has at
+  least that many graphemes. Generation raises `ArgumentError` if the
+  configuration is invalid or the selected symbol cannot reach the target
+  within twice the initial shortfall in copies.
 
   ## Examples
 
@@ -27,7 +22,7 @@ defmodule ExkPasswd.Password do
       true
   """
 
-  alias ExkPasswd.{Buffer, Config, Dictionary, Random, Token, Transform}
+  alias ExkPasswd.{Buffer, Config, Dictionary, Padding, Random, Token, Transform}
   alias ExkPasswd.Transform.Substitution
 
   @doc """
@@ -264,17 +259,13 @@ defmodule ExkPasswd.Password do
     |> join(Token.get_number(digits_after), separator)
   end
 
-  # Handle the case when `pad_to_length` is > 0
-  defp add_padding(password, config)
-       when is_integer(config.padding.to_length) and config.padding.to_length > 0 do
-    if config.padding.to_length > String.length(password) do
-      password <>
-        Token.get_n_of(
-          config.padding.char,
-          config.padding.to_length - String.length(password)
-        )
-    else
+  defp add_padding(password, %{padding: %{to_length: target, char: pool}}) when target > 0 do
+    size = String.length(password)
+
+    if size >= target do
       password
+    else
+      pad_until(password, Token.get_token(pool), target, size, Padding.budget(target, size))
     end
   end
 
@@ -284,6 +275,23 @@ defmodule ExkPasswd.Password do
     append(Token.get_n_of(padding_character, config.padding.before), password)
     |> append(Token.get_n_of(padding_character, config.padding.after))
   end
+
+  defp pad_until(password, token, target, size, remaining) do
+    case Padding.step(target, size, remaining, indicator?(token)) do
+      :done ->
+        password
+
+      :exhausted ->
+        raise ArgumentError, "padding.char cannot reach padding.to_length within the copy limit"
+
+      {:append, count, left} ->
+        padded = password <> String.duplicate(token, count)
+        pad_until(padded, token, target, String.length(padded), left)
+    end
+  end
+
+  defp indicator?(<<cp::utf8>>), do: cp in 0x1F1E6..0x1F1FF
+  defp indicator?(_), do: false
 
   # Apply custom transforms using the Transform protocol
   defp apply_custom_transforms(words, config) do

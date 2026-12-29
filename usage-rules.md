@@ -24,8 +24,11 @@ password. An empty pool omits separators. Repeated graphemes weight the choice;
 `"!!?"` selects `"!"` with probability 2/3.
 
 `padding.char` is also a pool. Fixed padding repeats one selected grapheme on
-both sides. `padding.to_length` sets a minimum length; it never truncates output
-and takes precedence over `before` and `after`.
+both sides. Positive `padding.to_length` sets a minimum grapheme count, takes
+precedence over `before` and `after` and never truncates output. Use a nonempty
+pool whose symbols each form at least two graphemes when repeated three times.
+Generation raises if twice the missing count in copies fails to reach the
+minimum. With `to_length: 0`, an empty pool disables padding.
 
 ```elixir
 config = ExkPasswd.Config.new!(
