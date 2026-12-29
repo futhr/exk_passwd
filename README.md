@@ -318,9 +318,17 @@ Separators and padding characters accept punctuation and symbols, not letters
 or digits. A string containing several graphemes is treated as a set of possible
 characters.
 
-`padding.to_length` is a minimum length, never a truncation rule. If the natural
-password is already longer, ExkPasswd returns it intact rather than discarding
-random words or digits.
+`padding.to_length` sets a minimum in graphemes, as measured by
+`String.length/1`. A positive target takes precedence over fixed padding.
+ExkPasswd keeps longer results intact. If the result is short, it repeats
+one chosen symbol on the right. Two regional indicators can form a single
+flag, so the number of copies can exceed the number of missing graphemes.
+
+For a positive target, supply a nonempty pool. Each symbol must produce
+at least two graphemes in three copies. A combining mark alone fails this
+check. If twice the initial shortfall in copies still leaves the result
+short, generation raises `ArgumentError`. Set `to_length: 0` to use fixed
+padding or to disable padding with an empty pool.
 
 ### Case Transformations
 
@@ -655,9 +663,12 @@ mix deps.audit
 mix bench.password
 mix bench.dict
 mix bench.batch
+mix bench.padding
 mix bench.all
 ```
 
+`mix bench.padding` measures time and allocation for a four-grapheme body
+with fixed inputs. It checks one result per case before timing the renderer.
 The checked-in benchmark reports are measurements from one recorded environment,
 not API guarantees. Re-run the suites on the deployment runtime and hardware
 before drawing performance conclusions.

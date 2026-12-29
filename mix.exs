@@ -83,9 +83,10 @@ defmodule ExkPasswd.MixProject do
 
       # Benchmarks
       bench: ["bench.all"],
-      "bench.all": ["bench.password", "bench.dict", "bench.batch"],
+      "bench.all": ["bench.password", "bench.dict", "bench.batch", "bench.padding"],
       "bench.password": ["run bench/password_generation.exs"],
       "bench.dict": ["run bench/dictionary.exs"],
+      "bench.padding": ["run bench/padding.exs"],
       "bench.batch": ["run bench/batch.exs"],
 
       # Documentation
@@ -152,6 +153,7 @@ defmodule ExkPasswd.MixProject do
         "notebooks/i18n_japanese.livemd": [title: "Japanese i18n (Romaji)"],
         "notebooks/contributing.livemd": [title: "Contributing Guide (Interactive)"],
         "bench/output/password_generation.md": [title: "Password Generation Benchmarks"],
+        "bench/output/padding.md": [title: "Minimum Padding Benchmarks"],
         "bench/output/dictionary.md": [title: "Dictionary Benchmarks"],
         "bench/output/batch.md": [title: "Batch Generation Benchmarks"],
         "CHANGELOG.md": [title: "Changelog"],
