@@ -5,6 +5,13 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 <!-- changelog -->
 
+## [v0.5.0](https://github.com/futhr/exk_passwd/compare/v0.4.2...v0.5.0) (2026-12-29)
+### Breaking Changes:
+
+* padding: enforce minimum lengths across grapheme boundaries by Tobias Bohwalli
+
+
+
 ## [v0.4.2](https://github.com/futhr/exk_passwd/compare/v0.4.1...v0.4.2) (2026-12-14)
 
 ### Documentation

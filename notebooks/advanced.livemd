@@ -2,7 +2,7 @@
 
 ```elixir
 # Define a new ExkPasswd.Transform implementation later in this notebook.
-Mix.install([{:exk_passwd, "~> 0.4.1"}], consolidate_protocols: false)
+Mix.install([{:exk_passwd, "~> 0.5.0"}], consolidate_protocols: false)
 ```
 
 ## Case and length
