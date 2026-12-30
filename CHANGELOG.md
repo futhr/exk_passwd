@@ -5,6 +5,15 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 <!-- changelog -->
 
+## [v0.5.1](https://github.com/futhr/exk_passwd/compare/v0.5.0...v0.5.1) (2026-12-30)
+
+
+
+
+### Bug Fixes:
+
+* verification: pin Sequent to the 0.1.0-dev.1 release on Hex by Tobias Bohwalli
+
 ## [v0.5.0](https://github.com/futhr/exk_passwd/compare/v0.4.2...v0.5.0) (2026-12-29)
 ### Breaking Changes:
 

@@ -2,7 +2,7 @@
 
 ```elixir
 Mix.install([
-  {:exk_passwd, "~> 0.5.0"}
+  {:exk_passwd, "~> 0.5.1"}
 ])
 ```
 
