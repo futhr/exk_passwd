@@ -9,8 +9,7 @@ defmodule ExkPasswd.Verification.MixProject do
       elixirc_paths: ["lib", Path.expand("../lib/exk_passwd/padding.ex", __DIR__)],
       deps: [
         # Check the retry decisions against the same code used by both renderers.
-        {:sequent,
-         github: "futhr/sequent", ref: "2d22f817ed63a9c7828baf3f1086114c3fbfdb1a", runtime: false}
+        {:sequent, "0.1.0-dev.1", runtime: false}
       ]
     ]
   end
